@@ -2,15 +2,41 @@
 
 **Liquid Glass custom edition by [janaybayti18-boop](https://github.com/janaybayti18-boop).**
 
-A cinematic Android TV experience with a seven-column glass dock, an enhanced app library, an optional Now Playing card, and a photo-enhanced news screensaver. Developed and customized for a real Vu / Hisense TV, with documented setup and recovery workflows.
+A cinematic Android TV experience with a seven-column glass dock, an optional Now Playing card, and a photo-enhanced news screensaver. Developed and customized for a real Vu / Hisense TV, with documented setup and recovery workflows.
 
 **Tested device (reported by the project owner):** Vu California / Hisense HiSmartTV A4, Android TV 9 (SDK 28). Other devices require separate compatibility checks. This is an unofficial community project, not affiliated with Apple, Google, Hisense or Vu.
+
+## Install with AI - No Coding Required
+
+Use a coding assistant with access to your computer and terminal, such as Codex, Claude Code, Cursor or Antigravity. Your TV and computer should be on the same trusted local network. You may need to approve tool access, install dependencies, enable debugging temporarily, and confirm changes on the TV.
+
+**Copy the entire prompt below into your AI assistant. The repository URL is already filled in.**
+
+```text
+I want to customize my own Android TV using CleanYourTV - Liquid Glass Edition.
+
+Repository: https://github.com/janaybayti18-boop/cleanyourtv-liquid-glass
+
+Act as my hands-on setup assistant. Use your available computer and terminal tools to do the work yourself, rather than just giving me commands to copy. Ask me only for information, preferences, physical TV actions, and approvals you genuinely need.
+
+1. Clone the repository, read its documentation and inspect the scripts. Identify my TV model, Android version, SDK, CPU ABI and firmware compatibility. Stop if the device is unsupported. Install the required Python, Java and Android build dependencies with my approval.
+2. Ask permission to connect to my TV. Use the local TV address I provide and authorized ADB pairing. Never expose debugging to the internet. Before making changes, save the package list, disabled packages, original Home component, settings and a screenshot in the ignored local backup folder.
+3. Ask what I want to keep and customize: streaming apps, dock order, wallpaper, visual effects, optional Now Playing card, screensaver topics and idle time. Explain optional notification access and network requests.
+4. Propose a model-specific debloat plan for my approval. Disable only verified nonessential packages in small reversible batches. Preserve TV inputs, tuners, keyboard, Play services, updates and recovery access. Test the custom launcher before changing stock Home.
+5. Build the launcher and install it using the reviewed repository scripts. Configure the optional news and photo screensaver if requested. Do not download or install third-party APKs automatically. Verify each change and stop on unexpected errors.
+6. Test Home, remote controls, Wi-Fi, HDMI/AV, tuner and streaming after reboot. Ask me to perform any physical remote tests you cannot do. Restore failed changes using the recorded original states.
+7. Finish by disabling debugging, revoking authorizations, verifying the ADB port is closed, and giving me a concise setup report and recovery instructions. Keep private device information out of Git.
+
+Do not assume every TV is supported. Do not claim success until the relevant checks pass. If you lack computer or terminal access, tell me before proceeding.
+```
+
+The same prompt is available in [AI-SETUP.md](AI-SETUP.md). Automated setup depends on your assistant's permissions and your TV's compatibility; it is not guaranteed to be unattended.
 
 ## Features
 
 - Seven-column frosted-glass dock, focus glow, smaller hero title, no dock dots or last-opened line.
 - Optional Now Playing card using Android media sessions. Notification-listener permission is sensitive; grant only if you want this feature.
-- Five-column app library option and customizable dock order.
+- Customizable dock order.
 - News and photo screensaver: RSS headlines, clock, topic-based Wikimedia Commons thumbnails streamed into memory, and photo-only lifestyle slides. RSS metadata may still be cached locally.
 - Model-specific, reversible package disabling using upstream tools. No universal debloat list.
 - Optional upstream family add-ons and Windows installation helpers.
@@ -51,10 +77,6 @@ Real screenshots from the Vu / Hisense test TV, with the Wi-Fi name redacted. In
 **Cinematic home screen**
 
 ![Seven-app glass dock on the test TV](docs/showcase/launcher-home.png)
-
-## AI-assisted setup
-
-See [AI-SETUP.md](AI-SETUP.md) for a reusable setup prompt. Review proposed commands before executing them on a TV.
 
 ## Privacy and limitations
 
