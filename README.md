@@ -52,10 +52,6 @@ Real screenshots from the Vu / Hisense test TV, with the Wi-Fi name redacted. In
 
 ![Seven-app glass dock on the test TV](docs/showcase/launcher-home.png)
 
-**Full-screen app library**
-
-![Five-column app library on the test TV](docs/showcase/app-library.png)
-
 ## AI-assisted setup
 
 See [AI-SETUP.md](AI-SETUP.md) for a reusable setup prompt. Review proposed commands before executing them on a TV.
