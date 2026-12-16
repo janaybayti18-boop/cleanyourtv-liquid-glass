@@ -44,7 +44,15 @@ Edit `launcher/app/src/main/res/values/config.xml` for dock order, columns and v
 
 ## Screenshots
 
-No personal TV screenshots are published. Add reviewed screenshots with account names, avatars, network details and private content removed.
+Real screenshots from the Vu / Hisense test TV, with the Wi-Fi name redacted. Installed apps and dock order may differ from the public defaults.
+
+**Cinematic home screen**
+
+![Seven-app glass dock on the test TV](docs/showcase/launcher-home.png)
+
+**Full-screen app library**
+
+![Five-column app library on the test TV](docs/showcase/app-library.png)
 
 ## AI-assisted setup
 
