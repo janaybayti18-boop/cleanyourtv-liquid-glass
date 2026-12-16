@@ -2,7 +2,7 @@
 
 **Liquid Glass custom edition by [janaybayti18-boop](https://github.com/janaybayti18-boop).**
 
-A cinematic Android TV experience with a seven-column glass dock, an optional Now Playing card, and a photo-enhanced news screensaver. Developed and customized for a real Vu / Hisense TV, with documented setup and recovery workflows.
+An open-source Android TV launcher with an Apple TV-inspired Liquid Glass design, a seven-column glass dock, optional Now Playing card, reversible debloating and a photo-enhanced news screensaver. Developed and customized for a real Vu / Hisense TV, with documented setup and recovery workflows.
 
 **Tested device (reported by the project owner):** Vu California / Hisense HiSmartTV A4, Android TV 9 (SDK 28). Other devices require separate compatibility checks. This is an unofficial community project, not affiliated with Apple, Google, Hisense or Vu.
 
