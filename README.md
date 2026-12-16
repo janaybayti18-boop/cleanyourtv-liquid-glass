@@ -1,6 +1,8 @@
-# CleanYourTV â€” Liquid Glass Edition
+# CleanYourTV - Liquid Glass Edition
 
-An independent customization of [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv), with a seven-column cinematic Android TV home screen and a photo-enhanced news screensaver.
+**Liquid Glass custom edition by [janaybayti18-boop](https://github.com/janaybayti18-boop).**
+
+A cinematic Android TV experience with a seven-column glass dock, an enhanced app library, an optional Now Playing card, and a photo-enhanced news screensaver. Developed and customized for a real Vu / Hisense TV, with documented setup and recovery workflows.
 
 **Tested device (reported by the project owner):** Vu California / Hisense HiSmartTV A4, Android TV 9 (SDK 28). Other devices require separate compatibility checks. This is an unofficial community project, not affiliated with Apple, Google, Hisense or Vu.
 
@@ -62,6 +64,6 @@ See [AI-SETUP.md](AI-SETUP.md) for a reusable setup prompt. Review proposed comm
 
 Backups, screenshots, local feeds, ADB keys, build outputs, and APKs are excluded from Git. Media metadata is read locally by the launcher. The screensaver makes network requests to configured feed providers and Wikimedia Commons. Image attribution/license handling and broader device compatibility need review before this is presented as a stable release. The source is provided as-is; no warranty.
 
-## Attribution
+## Credits and license
 
-Based on Gathin's CleanYourTV project. Original MIT license and upstream notices are retained in [LICENSE](LICENSE). See [README-UPSTREAM.md](README-UPSTREAM.md) for the original documentation and credits. Individual Wikimedia images and third-party apps have their own licenses and terms.
+Custom edition development, configuration, integration and testing: [janaybayti18-boop](https://github.com/janaybayti18-boop). The original CleanYourTV foundation is by [Gathin23](https://github.com/Gathin23/cleanyourtv) and its contributors. Original MIT license and upstream notices are retained in [LICENSE](LICENSE). See [README-UPSTREAM.md](README-UPSTREAM.md) for the original documentation and credits. Individual Wikimedia images and third-party apps have their own licenses and terms.
