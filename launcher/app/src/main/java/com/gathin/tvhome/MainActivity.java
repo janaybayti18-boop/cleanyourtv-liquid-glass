@@ -368,6 +368,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** Tile menu's "Add to dock": the app waiting for a dock place in edit-dock mode, or null. */
     private String dockEditAppKey;
     private AppLibraryDialog appLibrary;
+    private View nowPlayingCard;
+    private ImageView nowPlayingArt;
+    private TextView nowPlayingLabel, nowPlayingTitle, nowPlayingArtist;
+    private final Runnable nowPlayingTick = new Runnable() {
+        @Override public void run() {
+            if (!inFront) return;
+            refreshNowPlaying();
+            root.postDelayed(this, 5000);
+        }
+    };
     private boolean appLibrarySelection;
     private boolean libraryOkOpens;
     private boolean libraryFocusPending;
@@ -595,6 +605,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         raceSessions = findViewById(R.id.raceSessions);
         raceWhen = findViewById(R.id.raceWhen);
         raceBar = findViewById(R.id.raceBar);
+        nowPlayingCard = findViewById(R.id.nowPlayingCard);
+        nowPlayingArt = findViewById(R.id.nowPlayingArt);
+        nowPlayingLabel = findViewById(R.id.nowPlayingLabel);
+        nowPlayingTitle = findViewById(R.id.nowPlayingTitle);
+        nowPlayingArtist = findViewById(R.id.nowPlayingArtist);
         racePager = findViewById(R.id.racePager);
         gameDay = GameDay.create(this, cfg.gameDay, handler, this::updatePanel);
         // The rotation runs on the clock that never jumps: setting the TV's time must not stall or stretch a turn.
@@ -1127,6 +1142,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onResume();
         resumed = true;
         inFront = true;
+        root.removeCallbacks(nowPlayingTick);
+        root.post(nowPlayingTick);
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
             recreate();
@@ -1349,6 +1366,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         RemoteKeys.release(this);
         cancelHoldOk();
         root.removeCallbacks(showIdleClock);
+        root.removeCallbacks(nowPlayingTick);
         endReorder();   // Home or another app while reordering keeps the order so far
         wallpaperPlayer.stop();
         stopAmbientAnimation();
@@ -1367,6 +1385,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (cardPrompt != null) cardPrompt.dismiss();
         if (appLibrary != null) appLibrary.close();
         if (openPopup != null) openPopup.dismiss();
+    }
+
+    private void refreshNowPlaying() {
+        if (nowPlayingCard == null) return;
+        NowPlayingListener.Track track = NowPlayingListener.query(this);
+        if (track == null) {
+            nowPlayingCard.setVisibility(View.GONE);
+            return;
+        }
+        nowPlayingLabel.setText(track.playing ? "NOW PLAYING" : "PAUSED");
+        nowPlayingTitle.setText(track.title);
+        if (track.artist.isEmpty()) {
+            nowPlayingArtist.setVisibility(View.GONE);
+        } else {
+            nowPlayingArtist.setText(track.artist);
+            nowPlayingArtist.setVisibility(View.VISIBLE);
+        }
+        if (track.art != null) {
+            nowPlayingArt.setImageBitmap(track.art);
+            nowPlayingArt.setVisibility(View.VISIBLE);
+        } else {
+            nowPlayingArt.setVisibility(View.GONE);
+        }
+        nowPlayingCard.setVisibility(View.VISIBLE);
     }
 
     @Override
@@ -2136,6 +2178,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** "Last opened yesterday, 9:40 PM", the time in white; nothing (but the same height) when it was never seen. */
     private void updateHeroMeta(int position) {
+        heroMeta.setVisibility(View.GONE);
+        if (true) return;
         long when = LastOpened.get(this, adapter.packageAt(position));
         if (when <= 0) {
             heroMeta.setVisibility(View.INVISIBLE);

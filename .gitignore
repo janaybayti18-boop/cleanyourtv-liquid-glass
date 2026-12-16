@@ -21,3 +21,17 @@ bench-results/
 *.aab
 launcher/hs_err_pid*.log
 launcher/replay_pid*.log
+
+# Local customization and private setup records
+.venv/
+local.properties
+**/.gradle/
+**/build/
+apks/
+*.jks
+*.keystore
+*.pem
+.env
+.env.*
+TV-SETUP-SUMMARY-AND-PROMPTS.txt
+prepare-publication.ps1

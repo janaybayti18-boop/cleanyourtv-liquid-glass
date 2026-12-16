@@ -1,6 +1,8 @@
 package com.gathin.newsdream;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -14,11 +16,19 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextClock;
 import android.widget.TextView;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -70,6 +80,8 @@ final class Scene {
     private ExecutorService executor;
 
     private final FrameLayout stage;
+    private final ImageView backdrop;
+    private int backdropSeq;
     private int shiftStep;
 
     private final Runnable next = this::next;
@@ -85,27 +97,34 @@ final class Scene {
                 new int[]{0xFF14203A, 0xFF070B14});
         root.setBackground(sky);
         root.setKeepScreenOn(true);
+        backdrop = new ImageView(context);
+        backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        backdrop.setAlpha(0f);
+        root.addView(backdrop, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        View scrim = new View(context);
+        scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
+                new int[]{0xD804060D, 0x7004060D, 0x1804060D}));
+        root.addView(scrim, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         stage = new FrameLayout(context);
         root.addView(stage, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         clock = new TextClock(context);
-        clock.setTextColor(0xCCFFFFFF);
-        clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
-        clock.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        clock.setTextColor(0xE6FFFFFF);
+        clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 42);
+        clock.setTypeface(Typeface.create("sans-serif-thin", Typeface.NORMAL));
         FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        clp.setMargins(dp(64), dp(48), dp(64), 0);
+        clp.setMargins(dp(64), dp(42), dp(64), 0);
         stage.addView(clock, clp);
 
-        // A fixed layout: every part has its own place and height, so nothing moves when the headline changes.
-        // On a 1080p TV (540dp high): source at 140dp, the headline box under it, summary, then the count.
         block = new LinearLayout(context);
         block.setOrientation(LinearLayout.VERTICAL);
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-        // The end margin leaves room for the QR code.
-        blp.setMargins(dp(112), dp(TOP), dp(112 + QR + 48), 0);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
+        blp.setMargins(dp(72), 0, dp(140), dp(48));
         stage.addView(block, blp);
 
         source = text(18, ACCENT, 1);
@@ -131,7 +150,7 @@ final class Scene {
         block.addView(bottom, fixed(dp(24), dp(24)));
         // "3 / 42" first, in a box of its own width, so the line after it starts in the same place every time.
         counter = text(16, 0x99FFFFFF, 1);
-        counter.setShadowLayer(0, 0, 0, 0);
+        counter.setVisibility(View.GONE);
         bottom.addView(counter, new LinearLayout.LayoutParams(dp(80), ViewGroup.LayoutParams.WRAP_CONTENT));
         progress = new View(context);
         progress.setBackgroundColor(ACCENT);
@@ -231,37 +250,135 @@ final class Scene {
         advance(true);
     }
 
-    /** The next headline, crossfading on the timer and at once when the remote asks. */
+    /** The next headline, fetching its photo first so text and photo appear together. */
     private void advance(boolean fade) {
-        if (!running || headlines.isEmpty()) return;
+        if (!running || headlines.isEmpty() || executor == null) return;
         index = (index + 1) % headlines.size();
-        Headline h = headlines.get(index);
-        if (!fade || title.getText().length() == 0) {
-            block.animate().cancel();
-            block.setAlpha(1f);
-            show(h);
-        } else {
-            block.animate().alpha(0f).setDuration(FADE_MS).withEndAction(() -> {
-                show(h);
-                block.animate().alpha(1f).setDuration(FADE_MS).start();
-            }).start();
-        }
-        handler.removeCallbacks(next);
-        handler.postDelayed(next, secondsMs);
+        final int itemIdx = index;
+        final Headline h = headlines.get(itemIdx);
+        final int seq = ++backdropSeq;
+        String text = (h.source + " " + h.title).toLowerCase(Locale.US);
+        final String query = topicQuery(text);
+        final boolean photoOnly = isLifestyleTopic(text);
+
+        executor.execute(() -> {
+            Bitmap bmp = fetchTopicBitmap(query, itemIdx);
+            handler.post(() -> {
+                if (!running || seq != backdropSeq) return;
+                if (!fade || title.getText().length() == 0) {
+                    block.animate().cancel();
+                    block.setAlpha(1f);
+                    applySlide(h, bmp, photoOnly);
+                } else {
+                    block.animate().alpha(0f).setDuration(FADE_MS).withEndAction(() -> {
+                        if (!running || seq != backdropSeq) return;
+                        applySlide(h, bmp, photoOnly);
+                        block.animate().alpha(1f).setDuration(FADE_MS).start();
+                    }).start();
+                }
+                handler.removeCallbacks(next);
+                handler.postDelayed(next, secondsMs);
+            });
+        });
     }
 
-    private void show(Headline h) {
-        String age = h.time > 0 ? DateUtils.getRelativeTimeSpanString(Math.min(h.time, System.currentTimeMillis()),
-                System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString() : "";
-        source.setText(age.isEmpty() ? h.source : h.source + "  ·  " + age);
-        title.setText(h.title);
-        summary.setText(h.summary);
-        counter.setText(String.format(Locale.getDefault(), "%d / %d", index + 1, headlines.size()));
-        qr.setVisibility(qr.setText(h.link) ? View.VISIBLE : View.INVISIBLE);
-        progress.setVisibility(View.VISIBLE);
+    private void applySlide(Headline h, Bitmap bmp, boolean photoOnly) {
+        String text = (h.source + " " + h.title).toLowerCase(Locale.US);
+        if (photoOnly) {
+            source.setText("");
+            title.setText("");
+            summary.setText("");
+        } else {
+            String age = h.time > 0 ? DateUtils.getRelativeTimeSpanString(Math.min(h.time, System.currentTimeMillis()),
+                    System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString() : "";
+            source.setText(age.isEmpty() ? h.source : h.source + "  ·  " + age);
+            title.setText(h.title);
+            summary.setText(h.summary);
+        }
+        qr.setVisibility(View.GONE);
+        progress.setVisibility(photoOnly ? View.INVISIBLE : View.VISIBLE);
         progress.animate().cancel();
-        progress.setScaleX(0f);
-        progress.animate().scaleX(1f).setDuration(secondsMs).setInterpolator(new LinearInterpolator()).start();
+        if (!photoOnly) {
+            progress.setScaleX(0f);
+            progress.animate().scaleX(1f).setDuration(secondsMs).setInterpolator(new LinearInterpolator()).start();
+        }
+        if (bmp != null) {
+            backdrop.animate().cancel();
+            backdrop.setImageBitmap(bmp);
+            backdrop.setScaleX(1.0f);
+            backdrop.setScaleY(1.0f);
+            backdrop.setAlpha(0f);
+            backdrop.animate().alpha(photoOnly ? 0.92f : 0.68f).setDuration(FADE_MS).start();
+            backdrop.animate().scaleX(1.06f).scaleY(1.06f).setDuration(secondsMs).setInterpolator(new LinearInterpolator()).start();
+        }
+    }
+
+    private static boolean isLifestyleTopic(String text) {
+        return text.contains("yoga") || text.contains("gym") || text.contains("fitness") || text.contains("workout")
+                || text.contains("car") || text.contains("bike") || text.contains("motor")
+                || text.contains("nature") || text.contains("wildlife") || text.contains("nasa");
+    }
+
+    private static String photoLabel(String text) {
+        if (text.contains("yoga") || text.contains("meditat")) return "YOGA & WELLNESS";
+        if (text.contains("gym") || text.contains("fitness") || text.contains("workout")) return "GYM & FITNESS";
+        if (text.contains("bike") || text.contains("motor")) return "BIKES & MOTORCYCLES";
+        if (text.contains("car") || text.contains("auto") || text.contains("ev") || text.contains("suv")) return "CARS & AUTOMOTIVE";
+        if (text.contains("nasa") || text.contains("space")) return "SPACE & ASTRONOMY";
+        return "NATURE & WILDLIFE";
+    }
+
+    private static String topicQuery(String text) {
+        if (text.contains("yoga") || text.contains("meditat")) return "yoga sunrise meditation";
+        if (text.contains("gym") || text.contains("fitness") || text.contains("workout")) return "barbell gym fitness";
+        if (text.contains("bike") || text.contains("motor")) return "Ducati Panigale superbike";
+        if (text.contains("car") || text.contains("auto") || text.contains("ev") || text.contains("suv")) return "Porsche 911 GT3";
+        if (text.contains("nasa") || text.contains("space")) return "Hubble nebula galaxy";
+        if (text.contains("cricket") || text.contains("ipl")) return "cricket stadium match";
+        if (text.contains("nifty") || text.contains("sensex") || text.contains("stock")) return "mumbai skyline night";
+        if (text.contains("ai") || text.contains("tech")) return "modern technology server";
+        if (text.contains("parliament")) return "parliament of india delhi";
+        if (text.contains("vadodara")) return "laxmi vilas palace vadodara";
+        return "Himalayas mountain sunrise";
+    }
+
+    private static Bitmap fetchTopicBitmap(String query, int itemIdx) {
+        HttpURLConnection conn = null;
+        try {
+            String api = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch="
+                    + URLEncoder.encode(query + " filetype:bitmap", "UTF-8")
+                    + "&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=1280&format=json";
+            conn = (HttpURLConnection) new URL(api).openConnection();
+            conn.setRequestProperty("User-Agent", "CleanYourTV/1.0");
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(8000);
+            String json;
+            try (InputStream in = conn.getInputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                json = new String(out.toByteArray(), "UTF-8");
+            }
+            conn.disconnect();
+            List<String> urls = new ArrayList<>();
+            Matcher m = Pattern.compile("\"thumburl\":\"(https:[^\"]+)\"").matcher(json);
+            while (m.find()) urls.add(m.group(1).replace("\\/", "/"));
+            if (!urls.isEmpty()) {
+                String imgUrl = urls.get(itemIdx % urls.size());
+                conn = (HttpURLConnection) new URL(imgUrl).openConnection();
+                conn.setRequestProperty("User-Agent", "CleanYourTV/1.0");
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(8000);
+                try (InputStream in = conn.getInputStream()) {
+                    return BitmapFactory.decodeStream(in);
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        return null;
     }
 
     private void status(int titleText, int body) {

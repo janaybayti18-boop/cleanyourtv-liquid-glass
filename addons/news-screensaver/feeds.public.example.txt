@@ -1,0 +1,4 @@
+# Generic sample; copy to feeds.txt and customize locally.
+World | https://feeds.bbci.co.uk/news/world/rss.xml
+Technology | https://feeds.bbci.co.uk/news/technology/rss.xml
+Science | https://feeds.bbci.co.uk/news/science_and_environment/rss.xml
