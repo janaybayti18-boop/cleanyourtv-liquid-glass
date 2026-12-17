@@ -72,11 +72,11 @@ Edit `launcher/app/src/main/res/values/config.xml` for dock order, columns and v
 
 ## Before and after
 
-| Before — stock launcher (reference image) | After — Liquid Glass on the test TV |
-| :---: | :---: |
-| ![Stock Android TV launcher with sponsored recommendations and app tiles](docs/showcase/launcher-before.webp) | ![Actual test TV with a seven-app glass dock and cinematic wallpaper](docs/showcase/launcher-home.png) |
+![Before: stock Android TV launcher. After: Liquid Glass on the test TV, with an arrow showing the transformation.](docs/showcase/before-after-xyz.webp)
 
 The before image is a stock-launcher reference supplied by the project owner. The after screenshot is from the Vu / Hisense test TV; the Wi-Fi name was replaced with `xyz` for privacy. Installed apps and dock order may differ from the public defaults.
+
+[View full-resolution after screenshot](docs/showcase/launcher-after-xyz.png)
 
 ## Privacy and limitations
 
