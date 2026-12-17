@@ -72,11 +72,11 @@ Edit `launcher/app/src/main/res/values/config.xml` for dock order, columns and v
 
 ## Before and after
 
-![Before: stock Android TV launcher. After: Liquid Glass on the test TV, with an arrow showing the transformation.](docs/showcase/before-after-xyz.webp)
+![Before: stock Android TV launcher. After: Liquid Glass on the test TV, with an arrow showing the transformation.](docs/showcase/before-after-hd-xyz.webp)
 
-The before image is a stock-launcher reference supplied by the project owner. The after screenshot is from the Vu / Hisense test TV; the Wi-Fi name was replaced with `xyz` for privacy. Installed apps and dock order may differ from the public defaults.
+The before image is a stock-launcher reference from the [upstream CleanYourTV documentation](docs/stock-home.jpg). The after screenshot is from the Vu / Hisense test TV; the Wi-Fi name was replaced with `xyz` for privacy. Installed apps and dock order may differ from the public defaults.
 
-[View full-resolution after screenshot](docs/showcase/launcher-after-xyz.png)
+[View stock-launcher reference](docs/showcase/launcher-before-hd.webp) · [View full-resolution after screenshot](docs/showcase/launcher-after-xyz.png)
 
 ## Privacy and limitations
 
