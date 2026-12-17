@@ -70,13 +70,13 @@ If the TV goes to standby instead of showing a screensaver, adjust its own energ
 
 Edit `launcher/app/src/main/res/values/config.xml` for dock order, columns and visual effects. Edit the local `addons/news-screensaver/feeds.txt` for up to ten HTTPS feeds. Rebuild with the helper. Use official stores or trusted publishers for optional streaming apps; no third-party APKs or credentials are bundled.
 
-## Screenshots
+## Before and after
 
-Real screenshots from the Vu / Hisense test TV, with the Wi-Fi name redacted. Installed apps and dock order may differ from the public defaults.
+| Before — stock launcher (reference image) | After — Liquid Glass on the test TV |
+| :---: | :---: |
+| ![Stock Android TV launcher with sponsored recommendations and app tiles](docs/showcase/launcher-before.webp) | ![Actual test TV with a seven-app glass dock and cinematic wallpaper](docs/showcase/launcher-home.png) |
 
-**Cinematic home screen**
-
-![Seven-app glass dock on the test TV](docs/showcase/launcher-home.png)
+The before image is a stock-launcher reference supplied by the project owner. The after screenshot is from the Vu / Hisense test TV; the Wi-Fi name was replaced with `xyz` for privacy. Installed apps and dock order may differ from the public defaults.
 
 ## Privacy and limitations
 
